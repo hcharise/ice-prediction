@@ -5,7 +5,7 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 POSTS_PATH = PROJECT_ROOT / "data" / "raw" / "facebook_posts.json"
-COMMENTS_PATH = PROJECT_ROOT / "data" / "raw" / "facebook_posts.json"
+COMMENTS_PATH = PROJECT_ROOT / "data" / "raw" / "facebook_comments.json"
 PAGE_URL = "https://www.facebook.com/COIceconditions" # facebook URL to retrieve posts from
 PROFILE_DIR = "./facebook_playwright_profile" # save facebook credentials
 
