@@ -40,7 +40,7 @@ def load_page(p):
         '[data-ad-preview="message"], [data-ad-comet-preview="message"]'
     ).first.wait_for(
         state="visible",
-        timeout=5000
+        timeout=10000
     )
 
     print("Facebook feed loaded. Starting extraction...")
