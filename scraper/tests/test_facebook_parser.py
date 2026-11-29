@@ -1,5 +1,5 @@
 import unittest
-from facebook_parser import extract_post_id, extract_comment_id
+from scraper.facebook_parser import extract_post_id, extract_comment_id
 
 
 class TestExtractPostId(unittest.TestCase):

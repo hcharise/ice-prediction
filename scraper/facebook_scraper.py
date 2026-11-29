@@ -1,7 +1,11 @@
 from playwright.sync_api import sync_playwright
 import json
-from facebook_parser import extract_posts_and_comments
+from scraper.facebook_parser import extract_posts_and_comments
+from pathlib import Path
 
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+POSTS_PATH = PROJECT_ROOT / "data" / "raw" / "facebook_posts.json"
+COMMENTS_PATH = PROJECT_ROOT / "data" / "raw" / "facebook_posts.json"
 PAGE_URL = "https://www.facebook.com/COIceconditions" # facebook URL to retrieve posts from
 PROFILE_DIR = "./facebook_playwright_profile" # save facebook credentials
 
@@ -55,10 +59,10 @@ def main():
             posts, comments = extract_posts_and_comments(page)
 
             # SAVE POSTS & COMMENTS TO JSON -----------------------------------------------------------
-            with open("output/facebook_posts.json", "w", encoding="utf-8") as f:
+            with open(POSTS_PATH, "w", encoding="utf-8") as f:
                 json.dump(posts, f, indent=2, ensure_ascii=False)
 
-            with open("output/facebook_comments.json", "w", encoding="utf-8") as f:
+            with open(COMMENTS_PATH, "w", encoding="utf-8") as f:
                 json.dump(comments, f, indent=2, ensure_ascii=False)
 
             print(f"Saved {len(posts)} posts.")

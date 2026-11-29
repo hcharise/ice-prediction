@@ -8,5 +8,5 @@ launch.json
 # FACEBOOK LOGIN DATA
 facebook_playwright_profile/
 
-# JSON OUTPUT FOLDER
-output/
+# DATA OUTPUT FOLDER
+data/
