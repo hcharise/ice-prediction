@@ -4,6 +4,7 @@
 .venv/
 __pycache__/
 launch.json
+.cache.sqlite
 
 # FACEBOOK LOGIN DATA
 facebook_playwright_profile/
