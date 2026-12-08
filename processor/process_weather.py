@@ -10,16 +10,16 @@ openmeteo = openmeteo_requests.Client(session = retry_session)
 
 GEORGETOWN_COORD = (39.7269, -105.691)
 
-lat, long = GEORGETOWN_COORD
+lat, lon = GEORGETOWN_COORD
 
 # eventually make these datetypes for manipulation
 start_date = "2026-12-03"
 end_date = "2026-12-04"
 
-url = "https://historical-forecast-api.open-meteo.com/v1/forecast"
+url = "https://archive-api.open-meteo.com/v1/archive"
 params = {
-	"latitude": str(lat),
-	"longitude": str(long),
+	"latitude": lat,
+	"longitude": lon,
 	"start_date": start_date,
 	"end_date": end_date,
 	"daily": ["weather_code", "temperature_2m_max", "temperature_2m_min", "sunshine_duration"],
