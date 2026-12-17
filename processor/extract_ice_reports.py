@@ -2,7 +2,7 @@ import json
 import pandas as pd
 import re
 
-def split_depth(depth):    
+def split_depth(depth):
     depth = depth.strip()
     if not depth:
         return "", "", ""
@@ -36,13 +36,16 @@ def split_depth(depth):
 
 
 def split_report(line, header = None):
+    # If text has a header, use that as the lake and get sublocation/depth from current line
     if header:
         sublocation, depth = re.split('-', line, maxsplit=1)
         lake = header
+    # Otherwise, use lake from current line and leave sublocation empty
     else:
         lake, depth = re.split('-', line, maxsplit=1)
         sublocation = ""
 
+    # Split depth
     depth_min, depth_max, note = split_depth(depth)
 
     return {"ORIGINAL": line,
@@ -103,14 +106,6 @@ for i, post in df_posts_cleaned.iterrows():
     
     post_reports.extend(this_post_reports)
 
+# Convert data to dataframe and put into CSV
 df_post_reports = pd.DataFrame(post_reports)
-print(df_post_reports.head(15))
-
-'''
-print(lines[0])
-lake = lines[0].partition('-')
-print(lake)
-'''
-
-
-
+df_post_reports.to_csv("data/processed/post_reports.csv", index=False)
