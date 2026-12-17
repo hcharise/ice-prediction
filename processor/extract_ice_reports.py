@@ -2,8 +2,18 @@ import json
 import pandas as pd
 import re
 
-def extract_lake_and_depth(line):
-    pass
+def split_report(line, header = None):
+    if header:
+        sublocation, depth = re.split('-', line, maxsplit=1)
+        lake = header
+    else:
+        lake, depth = re.split('-', line, maxsplit=1)
+        sublocation = ""
+    return {"LAKE": lake.strip(),
+            "SUBLOCATION": sublocation.strip(),
+            "DEPTH": depth.strip(),
+            "DATE": df_posts_cleaned.loc[i,'timestamp'],
+            "NOTES": ""}
     
 
 with open("data/raw/facebook_posts.json") as p:
@@ -38,26 +48,25 @@ for i, post in df_posts_cleaned.iterrows():
 
         # handle according to indentation/etc
         if is_indented and is_report:
-            ## TESTING
-            sublocation, depth = re.split('-', line, maxsplit=1)
-            lake = header
-            this_post_reports.append({"Lake": lake.strip(), "Sublocation": sublocation.strip(), "Depth": depth.strip(), "Date": df_posts_cleaned.loc[i,'timestamp'], "Notes": ""})
+            # Log this line as a report (with header)
+            this_post_reports.append(split_report(line, header))
         elif is_report:
+            # Log this line as a report (no header)
+            this_post_reports.append(split_report(line))
+            # Save lake as header for possible sublocation on following line(s)
             header = re.split(r"-(?:\s|$)|\s-(?=\d)", line, maxsplit=1)[0].strip()
-            ## TESTING
-            lake, depth = re.split('-', line, maxsplit=1)
-            this_post_reports.append({"Lake": lake.strip(), "Sublocation": "", "Depth": depth.strip(), "Date": df_posts_cleaned.loc[i,'timestamp'], "Notes": ""})
         elif not is_indented:
+            # No report, but save lake as header for sublocation on following line(s)
             header = line.strip()
         else:
             if this_post_reports:
-                this_post_reports[-1]["Notes"] += " " + line.strip()
+                this_post_reports[-1]["NOTES"] += " " + line.strip()
     #break
     
     post_reports.extend(this_post_reports)
 
 df_post_reports = pd.DataFrame(post_reports)
-print(df_post_reports.head(50))
+print(df_post_reports.head(15))
 
 '''
 print(lines[0])
