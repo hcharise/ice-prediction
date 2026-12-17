@@ -2,6 +2,39 @@ import json
 import pandas as pd
 import re
 
+def split_depth(depth):    
+    depth = depth.strip()
+    if not depth:
+        return "", "", ""
+
+    note = depth_min = depth_max = ""
+
+    # just a note, no depth (ex. skim)
+    if not re.search(r"[0-9]", depth):
+        note = depth
+        depth_min = depth_max = ""
+    # range w/ text (ex. 10-12" edges soft, 10-12 use a spud)
+    elif re.search(r"[0-9]+”* *- *[0-9]+ *”*\D", depth):
+        depth_min, depth_max = re.split(r"-", depth, maxsplit=1)
+        depth_max, note = re.split(r"\D", depth_max, maxsplit=1)
+        depth_min = re.split(r"”", depth_min)[0]
+        depth_max = re.split(r"”", depth_max)[0]
+    # range w/o text (ex. 10-12", 10-12, 10 " - 12 ")
+    elif re.fullmatch(r"[0-9]+”* *- *[0-9]+ *”*", depth):
+        depth_min, depth_max = re.split(r"-", depth, maxsplit=1)
+        depth_min = re.split(r"”", depth_min)[0]
+        depth_max = re.split(r"”", depth_max)[0]
+    # single number w/ text (ex. 10 soft in spots, 10" 1-10)
+    elif re.search(r"\s*[0-9]+\s*”*\s*\D", depth):
+        depth, note = re.split(r"\D", depth, maxsplit=1)
+        depth_min = depth_max = depth
+    # single number w/o text (ex. 10, 10",  10 " ,  10")
+    elif re.fullmatch(r"\s*[0-9]+\s*”*\s*", depth):
+        depth_min = depth_max = re.split(r"”", depth)[0]
+
+    return depth_min.strip(), depth_max.strip(), note.strip()
+
+
 def split_report(line, header = None):
     if header:
         sublocation, depth = re.split('-', line, maxsplit=1)
@@ -9,11 +42,16 @@ def split_report(line, header = None):
     else:
         lake, depth = re.split('-', line, maxsplit=1)
         sublocation = ""
-    return {"LAKE": lake.strip(),
+
+    depth_min, depth_max, note = split_depth(depth)
+
+    return {"ORIGINAL": line,
+            "LAKE": lake.strip(),
             "SUBLOCATION": sublocation.strip(),
-            "DEPTH": depth.strip(),
             "DATE": df_posts_cleaned.loc[i,'timestamp'],
-            "NOTES": ""}
+            "DEPTH_MIN": depth_min,
+            "DEPTH_MAX": depth_max,
+            "NOTES": note}
     
 
 with open("data/raw/facebook_posts.json") as p:
